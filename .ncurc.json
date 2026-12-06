@@ -1,4 +1,4 @@
 {
   "upgrade": true,
-  "reject": ["ora"]
+  "reject": ["ora", "@types/node"]
 }
