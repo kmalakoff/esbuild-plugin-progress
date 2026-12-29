@@ -8,16 +8,19 @@ export interface Options {
 export default (options: Options = {}): Plugin => {
   const message = options.message || 'Building';
   const spinner = ora();
+  let startedAt = Date.now();
 
   return {
     name: 'progress',
     setup(build: PluginBuild): void {
       build.onStart(() => {
+        startedAt = Date.now();
         spinner.text = `${message}\n`;
         spinner.start();
       });
       build.onEnd((result) => {
-        result.errors.length ? spinner.fail(`Build failed. ${result.errors.length} error${result.errors.length > 1 ? 's' : ''}`) : spinner.succeed('Build successful');
+        const elapsed = `${Date.now() - startedAt}ms`;
+        result.errors.length ? spinner.fail(`Build failed. ${result.errors.length} error${result.errors.length > 1 ? 's' : ''} in ${elapsed}`) : spinner.succeed(`Build successful in ${elapsed}`);
       });
     },
   };

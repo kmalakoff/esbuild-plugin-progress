@@ -37,4 +37,27 @@ describe('plugin', () => {
 
     assert.ok(fs.readFileSync(path.join(tmp, 'public', 'js', 'bundle.js'), 'utf8').length);
   });
+
+  it('should report the build time', async () => {
+    const written: string[] = [];
+    const original = process.stderr.write;
+    process.stderr.write = ((chunk: string | Uint8Array): boolean => {
+      written.push(String(chunk));
+      return true;
+    }) as typeof process.stderr.write;
+    try {
+      const context = await esbuild.context({
+        absWorkingDir: tmp,
+        entryPoints: ['client.tsx'],
+        bundle: true,
+        outfile: 'public/js/bundle.js',
+        plugins: [progress()],
+      });
+      await context.rebuild();
+      context.dispose();
+    } finally {
+      process.stderr.write = original;
+    }
+    assert.ok(/Build successful in \d+ms/.test(written.join('')), written.join(''));
+  });
 });
