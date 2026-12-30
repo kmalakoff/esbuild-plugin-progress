@@ -20,7 +20,7 @@ describe('plugin', () => {
     await fs.copy(path.join(__dirname, '..', 'data'), tmp);
   });
   afterEach(async () => {
-    fs.remove(tmp);
+    await fs.remove(tmp);
   });
 
   it('should not fail', async () => {
@@ -33,7 +33,7 @@ describe('plugin', () => {
     });
 
     await context.rebuild();
-    context.dispose();
+    await context.dispose();
 
     assert.ok(fs.readFileSync(path.join(tmp, 'public', 'js', 'bundle.js'), 'utf8').length);
   });
@@ -54,7 +54,7 @@ describe('plugin', () => {
         plugins: [progress()],
       });
       await context.rebuild();
-      context.dispose();
+      await context.dispose();
     } finally {
       process.stderr.write = original;
     }
